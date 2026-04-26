@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MyPortal — Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-dark:    #0b0f1a;
+      --bg-card:    #111827;
+      --accent1:    #f97316;
+      --accent2:    #fb923c;
+      --accent3:    #fbbf24;
+      --text-main:  #f1f5f9;
+      --text-muted: #94a3b8;
+      --border:     rgba(249,115,22,.25);
+      --glow:       rgba(249,115,22,.18);
+      --nav-h:      64px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ════════════════════════════
+       LOGIN PAGE
+    ════════════════════════════ */
+    #login-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* animated gradient blobs */
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: .35;
+      animation: blobMove 12s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .blob-1 { width: 500px; height: 500px; background: #f97316; top: -150px; left: -150px; animation-delay: 0s; }
+    .blob-2 { width: 400px; height: 400px; background: #7c3aed; bottom: -100px; right: -100px; animation-delay: -4s; }
+    .blob-3 { width: 300px; height: 300px; background: #fbbf24; top: 40%; left: 60%; animation-delay: -8s; }
+
+    @keyframes blobMove {
+      0%   { transform: translate(0,0) scale(1); }
+      100% { transform: translate(40px, 30px) scale(1.1); }
+    }
+
+    /* Card */
+    .login-card {
+      background: rgba(17,24,39,.85);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 3rem 2.5rem;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 0 60px var(--glow), 0 30px 60px rgba(0,0,0,.5);
+      position: relative;
+      animation: cardIn .7s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(40px) scale(.96); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .card-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      background: rgba(249,115,22,.12);
+      border: 1px solid rgba(249,115,22,.3);
+      border-radius: 999px;
+      padding: .3rem .9rem;
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: 1.4rem;
+    }
+    .card-badge span { width: 6px; height: 6px; border-radius: 50%; background: var(--accent1); display: inline-block; animation: pulse 1.5s ease infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    .login-card h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: .5rem;
+      background: linear-gradient(135deg, #fff 30%, var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .login-card p.sub {
+      color: var(--text-muted);
+      font-size: .9rem;
+      margin-bottom: 2rem;
+    }
+
+    /* Form */
+    .form-group { margin-bottom: 1.2rem; }
+    .form-group label {
+      display: block;
+      font-size: .78rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: .5rem;
+    }
+
+    .input-wrap { position: relative; }
+    .input-wrap .icon {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      color: var(--text-muted); font-size: 1rem; pointer-events: none;
+    }
+
+    .form-group input {
+      width: 100%;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 12px;
+      color: var(--text-main);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .95rem;
+      padding: .85rem 1rem .85rem 2.8rem;
+      outline: none;
+      transition: border-color .25s, box-shadow .25s, background .25s;
+    }
+    .form-group input:focus {
+      border-color: var(--accent1);
+      background: rgba(249,115,22,.06);
+      box-shadow: 0 0 0 3px rgba(249,115,22,.15);
+    }
+    .form-group input::placeholder { color: rgba(148,163,184,.5); }
+
+    /* Toggle password */
+    .toggle-pw {
+      position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: var(--text-muted);
+      cursor: pointer; font-size: .95rem; padding: 2px;
+      transition: color .2s;
+    }
+    .toggle-pw:hover { color: var(--accent2); }
+
+    .error-msg {
+      color: #f87171;
+      font-size: .83rem;
+      margin-top: .6rem;
+      display: none;
+      animation: shake .4s ease;
+    }
+    @keyframes shake {
+      0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-6px)} 40%,80%{transform:translateX(6px)}
+    }
+
+    .btn-login {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent1), var(--accent3));
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: .95rem;
+      cursor: pointer;
+      margin-top: .8rem;
+      letter-spacing: .03em;
+      transition: transform .2s, box-shadow .2s, filter .2s;
+      box-shadow: 0 4px 24px rgba(249,115,22,.35);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-login::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,.15), transparent);
+      opacity: 0; transition: opacity .25s;
+    }
+    .btn-login:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(249,115,22,.5); filter: brightness(1.08); }
+    .btn-login:hover::after { opacity: 1; }
+    .btn-login:active { transform: translateY(0); }
+
+    .login-footer {
+      text-align: center;
+      margin-top: 1.8rem;
+      color: var(--text-muted);
+      font-size: .82rem;
+    }
+
+    /* ════════════════════════════
+       HOME PAGE
+    ════════════════════════════ */
+    #home-page { display: none; }
+
+    /* NAV */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      height: var(--nav-h);
+      background: rgba(11,15,26,.82);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center;
+      padding: 0 2rem;
+      gap: 1rem;
+      animation: slideDown .5s ease both;
+    }
+    @keyframes slideDown { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:none} }
+
+    .nav-brand {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.2rem;
+      background: linear-gradient(90deg, var(--accent1), var(--accent3));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-right: auto;
+      cursor: default;
+    }
+
+    .nav-links {
+      display: flex; align-items: center; gap: .3rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: .88rem;
+      font-weight: 500;
+      padding: .5rem .9rem;
+      border-radius: 8px;
+      transition: color .2s, background .2s;
+      cursor: pointer;
+    }
+    .nav-links a:hover { color: var(--text-main); background: rgba(255,255,255,.06); }
+    .nav-links a.active { color: var(--accent2); background: rgba(249,115,22,.1); }
+
+    .btn-logout {
+      background: rgba(249,115,22,.12);
+      border: 1px solid rgba(249,115,22,.3);
+      color: var(--accent2);
+      border-radius: 8px;
+      padding: .45rem 1rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s, transform .2s, box-shadow .2s;
+    }
+    .btn-logout:hover { background: rgba(249,115,22,.22); transform: translateY(-1px); box-shadow: 0 4px 14px rgba(249,115,22,.2); }
+
+    /* Hamburger */
+    .hamburger {
+      display: none;
+      flex-direction: column; gap: 5px;
+      background: none; border: none; cursor: pointer; padding: 4px;
+    }
+    .hamburger span { width: 22px; height: 2px; background: var(--text-muted); border-radius: 4px; transition: transform .3s, opacity .3s; display: block; }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    .mobile-menu {
+      display: none;
+      flex-direction: column;
+      gap: .3rem;
+      position: absolute;
+      top: var(--nav-h);
+      left: 0; right: 0;
+      background: rgba(11,15,26,.97);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      z-index: 99;
+      animation: fadeDown .3s ease;
+    }
+    @keyframes fadeDown { from{opacity:0;transform:translateY(-10px)} to{opacity:1;transform:none} }
+    .mobile-menu.show { display: flex; }
+    .mobile-menu a {
+      color: var(--text-muted); text-decoration: none;
+      font-size: .95rem; font-weight: 500;
+      padding: .7rem .8rem; border-radius: 8px;
+      transition: color .2s, background .2s; cursor: pointer;
+    }
+    .mobile-menu a:hover { color: var(--text-main); background: rgba(255,255,255,.06); }
+
+    /* SECTIONS WRAPPER */
+    .sections { position: relative; z-index: 1; }
+
+    /* ── HERO ── */
+    #sec-home {
+      min-height: calc(100vh - var(--nav-h));
+      display: flex; align-items: center; justify-content: center;
+      padding: 4rem 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 30%, rgba(249,115,22,.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-content { max-width: 720px; position: relative; z-index: 1; }
+
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: .5rem;
+      background: rgba(249,115,22,.1);
+      border: 1px solid rgba(249,115,22,.25);
+      border-radius: 999px;
+      padding: .35rem 1rem;
+      font-size: .78rem; font-weight: 600;
+      letter-spacing: .07em; text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: 1.5rem;
+      animation: fadeUp .7s .1s ease both;
+    }
+
+    .hero-content h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.2rem, 6vw, 3.8rem);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #fff 40%, var(--accent2) 80%, var(--accent3));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: fadeUp .7s .2s ease both;
+    }
+
+    .greeting-name {
+      color: var(--accent1);
+      -webkit-text-fill-color: var(--accent1);
+    }
+
+    .hero-content p.lead {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      line-height: 1.8;
+      margin-bottom: 2.5rem;
+      animation: fadeUp .7s .3s ease both;
+    }
+
+    @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:none} }
+
+    /* Message card */
+    .message-card {
+      background: rgba(17,24,39,.7);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem 2.2rem;
+      text-align: left;
+      position: relative;
+      overflow: hidden;
+      animation: fadeUp .7s .4s ease both;
+      box-shadow: 0 0 40px rgba(249,115,22,.08);
+    }
+
+    .message-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0;
+      width: 4px; height: 100%;
+      background: linear-gradient(180deg, var(--accent1), var(--accent3));
+      border-radius: 4px 0 0 4px;
+    }
+
+    .message-card .quote-icon {
+      font-size: 3rem;
+      line-height: 1;
+      color: var(--accent1);
+      opacity: .25;
+      font-family: Georgia, serif;
+      margin-bottom: .5rem;
+    }
+
+    .message-card p {
+      color: #c8d1e0;
+      font-size: .97rem;
+      line-height: 1.85;
+      margin-bottom: .9rem;
+    }
+    .message-card p:last-child { margin-bottom: 0; }
+    .message-card .highlight {
+      color: var(--accent2);
+      font-weight: 600;
+    }
+    .message-card .sign {
+      color: var(--text-muted);
+      font-size: .85rem;
+      font-style: italic;
+      margin-top: 1.2rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255,255,255,.06);
+    }
+
+    /* Stats row */
+    .stats-row {
+      display: flex; gap: 1rem; flex-wrap: wrap;
+      margin-top: 2.5rem;
+      animation: fadeUp .7s .5s ease both;
+    }
+    .stat-chip {
+      flex: 1; min-width: 120px;
+      background: rgba(249,115,22,.07);
+      border: 1px solid rgba(249,115,22,.18);
+      border-radius: 14px;
+      padding: 1.1rem 1rem;
+      text-align: center;
+      transition: transform .25s, box-shadow .25s, background .25s;
+    }
+    .stat-chip:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(249,115,22,.2); background: rgba(249,115,22,.12); }
+    .stat-chip .num {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.6rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--accent1), var(--accent3));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .stat-chip .lbl { color: var(--text-muted); font-size: .78rem; margin-top: .2rem; }
+
+    /* ── ABOUT ── */
+    #sec-about {
+      padding: 6rem 2rem;
+      max-width: 900px;
+      margin: 0 auto;
+      display: none;
+    }
+    #sec-about.visible { display: block; }
+
+    .section-heading {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 800;
+      margin-bottom: .5rem;
+      background: linear-gradient(135deg, #fff, var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .section-sub {
+      color: var(--text-muted);
+      font-size: .95rem;
+      margin-bottom: 3rem;
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .about-card {
+      background: rgba(17,24,39,.8);
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 18px;
+      padding: 1.8rem;
+      transition: transform .3s, border-color .3s, box-shadow .3s;
+      position: relative; overflow: hidden;
+    }
+    .about-card::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(249,115,22,.05), transparent);
+      opacity: 0; transition: opacity .3s;
+    }
+    .about-card:hover { transform: translateY(-6px); border-color: var(--border); box-shadow: 0 16px 40px rgba(249,115,22,.12); }
+    .about-card:hover::after { opacity: 1; }
+
+    .about-card .icon {
+      font-size: 1.8rem;
+      margin-bottom: .9rem;
+      display: block;
+    }
+    .about-card h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem; font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: .5rem;
+    }
+    .about-card p { color: var(--text-muted); font-size: .88rem; line-height: 1.7; }
+
+    /* ── MESSAGE ── */
+    #sec-message {
+      padding: 6rem 2rem;
+      max-width: 700px;
+      margin: 0 auto;
+      display: none;
+    }
+    #sec-message.visible { display: block; }
+
+    .msg-form {
+      background: rgba(17,24,39,.8);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2.5rem;
+    }
+
+    .msg-form .form-group { margin-bottom: 1.3rem; }
+    .msg-form label { display: block; font-size: .78rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); margin-bottom: .5rem; }
+    .msg-form input,
+    .msg-form textarea {
+      width: 100%;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 12px;
+      color: var(--text-main);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .95rem;
+      padding: .85rem 1rem;
+      outline: none;
+      transition: border-color .25s, box-shadow .25s;
+      resize: vertical;
+    }
+    .msg-form input:focus,
+    .msg-form textarea:focus { border-color: var(--accent1); box-shadow: 0 0 0 3px rgba(249,115,22,.15); }
+    .msg-form textarea { min-height: 130px; }
+
+    .btn-send {
+      background: linear-gradient(135deg, var(--accent1), var(--accent3));
+      border: none; border-radius: 12px;
+      color: #fff;
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem; font-weight: 700;
+      padding: .9rem 2rem;
+      cursor: pointer;
+      transition: transform .2s, box-shadow .2s;
+      box-shadow: 0 4px 20px rgba(249,115,22,.3);
+    }
+    .btn-send:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(249,115,22,.45); }
+
+    .toast {
+      position: fixed; bottom: 2rem; right: 2rem;
+      background: #1e293b;
+      border: 1px solid var(--accent1);
+      border-radius: 12px;
+      padding: 1rem 1.5rem;
+      color: var(--text-main);
+      font-size: .9rem;
+      box-shadow: 0 8px 32px rgba(0,0,0,.4);
+      z-index: 999;
+      transform: translateY(100px); opacity: 0;
+      transition: transform .35s cubic-bezier(.22,1,.36,1), opacity .35s;
+    }
+    .toast.show { transform: none; opacity: 1; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: rgba(8,12,22,.9);
+      border-top: 1px solid rgba(255,255,255,.05);
+      padding: 3rem 2rem 2rem;
+      text-align: center;
+      position: relative; z-index: 1;
+    }
+
+    .footer-brand {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.5rem; font-weight: 800;
+      background: linear-gradient(90deg, var(--accent1), var(--accent3));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: .6rem;
+    }
+    .footer-tagline { color: var(--text-muted); font-size: .85rem; margin-bottom: 1.5rem; }
+    .footer-divider { width: 60px; height: 2px; background: linear-gradient(90deg, var(--accent1), var(--accent3)); margin: 1.5rem auto; border-radius: 2px; }
+    .footer-copy { color: rgba(148,163,184,.5); font-size: .78rem; }
+
+    /* ── UTIL ── */
+    .hidden { display: none !important; }
+
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .btn-logout { display: none; }
+      .hamburger { display: flex; }
+      #sec-home { padding: 3rem 1.2rem; }
+      .message-card { padding: 1.5rem; }
+      .stats-row { gap: .7rem; }
+      #sec-about, #sec-message { padding: 4rem 1.2rem; }
+      nav { padding: 0 1.2rem; }
+      .msg-form { padding: 1.5rem; }
+      footer { padding: 2rem 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ╔══ BLOBS ══╗ -->
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="blob blob-3"></div>
+
+<!-- ╔══ LOGIN PAGE ══╗ -->
+<div id="login-page">
+  <div class="login-card">
+    <div class="card-badge"><span></span> Secure Portal</div>
+    <h1>Welcome<br/>Back 👋</h1>
+    <p class="sub">Sign in to access your personal dashboard.</p>
+
+    <div class="form-group">
+      <label>Phone Number</label>
+      <div class="input-wrap">
+        <span class="icon">📱</span>
+        <input type="tel" id="phone" placeholder="Enter phone number" autocomplete="off"/>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Password</label>
+      <div class="input-wrap">
+        <span class="icon">🔒</span>
+        <input type="password" id="password" placeholder="Enter password" autocomplete="off"/>
+        <button class="toggle-pw" onclick="togglePw()" type="button" title="Show/hide password">👁️</button>
+      </div>
+      <div class="error-msg" id="error-msg">❌ Invalid phone or password. Please try again.</div>
+    </div>
+
+    <button class="btn-login" onclick="doLogin()">Sign In →</button>
+
+    <div class="login-footer">Secured · Encrypted · Private</div>
+  </div>
+</div>
+
+<!-- ╔══ HOME PAGE ══╗ -->
+<div id="home-page">
+  <!-- NAV -->
+  <nav>
+    <div class="nav-brand">MyPortal ⚡</div>
+    <ul class="nav-links">
+      <li><a onclick="showSection('home')" class="active" id="nav-home">Home</a></li>
+      <li><a onclick="showSection('about')" id="nav-about">About</a></li>
+      <li><a onclick="showSection('message')" id="nav-message">Message</a></li>
+    </ul>
+    <button class="btn-logout" onclick="doLogout()">Logout 👋</button>
+    <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- Mobile menu -->
+  <div class="mobile-menu" id="mobile-menu">
+    <a onclick="showSection('home'); closeMenu()">🏠 Home</a>
+    <a onclick="showSection('about'); closeMenu()">📖 About</a>
+    <a onclick="showSection('message'); closeMenu()">✉️ Message</a>
+    <a onclick="doLogout()">👋 Logout</a>
+  </div>
+
+  <div class="sections">
+    <!-- HOME SECTION -->
+    <section id="sec-home">
+      <div class="hero-bg"></div>
+      <div class="hero-content">
+        <div class="hero-tag">✨ You're logged in</div>
+        <h2>Hello, <span class="greeting-name" id="user-greeting">User</span>! 🚀</h2>
+        <p class="lead">Welcome to your personal space. Here's a message crafted with honesty, a pinch of masala, and a whole lot of respect. 🌶️</p>
+
+        <div class="message-card">
+          <div class="quote-icon">"</div>
+          <p>
+            <span class="highlight">This website is created as a demo using 😅</span><br/>
+            Respect is important for everyone. Whether someone uses AI, frontend, backend, or any other technology —
+            <span class="highlight">work is work and Frontend or backend or AI?
+
+Call it what you want — I’ll leave that to your imagination</span>.
+          </p>
+          <p>
+            Using multiple tabs or tools is part of productivity and real-world work.
+            It is <span class="highlight">personal</span> and not something that needs to be judged or explained to others.
+          </p>
+          <p>
+            This project is a simple demonstration of frontend skills —
+            <span class="highlight">not a full representation of everything I can do</span>.
+          </p>
+          <p>
+            Skills are shown through <span class="highlight">consistency and real work</span>, not by judging others.
+          </p>
+          <p>
+            If needed, I can prove my work through <span class="highlight">results — not arguments</span>.
+          </p>
+          <p class="sign">Thank you for reading. 🙏 — with respect &amp; realness</p>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-chip">
+            <div class="num">100%</div>
+            <div class="lbl">Pure HTML/CSS/JS</div>
+          </div>
+          <div class="stat-chip">
+            <div class="num">0</div>
+            <div class="lbl">Frameworks Used</div>
+          </div>
+          <div class="stat-chip">
+            <div class="num">∞</div>
+            <div class="lbl">Room to Grow</div>
+          </div>
+          <div class="stat-chip">
+            <div class="num">🔥</div>
+            <div class="lbl">Built with AI</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT SECTION -->
+    <section id="sec-about">
+      <div class="section-heading">About This Project</div>
+      <p class="section-sub">A transparent look at what this demo is — and what it stands for.</p>
+      <div class="about-grid">
+        <div class="about-card">
+          <span class="icon">🎯</span>
+          <h3>Purpose</h3>
+          <p>This is a frontend demo built to showcase clean UI design, responsive layouts, and smooth user interactions — all without any frameworks.</p>
+        </div>
+        <div class="about-card">
+          <span class="icon">🤖</span>
+          <h3>AI-Assisted</h3>
+          <p>Yes, AI was used — and that's perfectly fine. Real-world developers use the best tools available. Productivity is never something to apologize for.</p>
+        </div>
+        <div class="about-card">
+          <span class="icon">📱</span>
+          <h3>Responsive</h3>
+          <p>Designed to work beautifully across all screen sizes — from mobile phones to widescreen desktops. No CSS framework required.</p>
+        </div>
+        <div class="about-card">
+          <span class="icon">🔐</span>
+          <h3>Auth System</h3>
+          <p>A simple client-side login system with multiple user credentials, form validation, and smooth transition animations between pages.</p>
+        </div>
+        <div class="about-card">
+          <span class="icon">💡</span>
+          <h3>Philosophy</h3>
+          <p>Skills aren't proven by gatekeeping tools — they're proven through results. This demo is one small result in a much larger journey.</p>
+        </div>
+        <div class="about-card">
+          <span class="icon">🌶️</span>
+          <h3>Masala Tone</h3>
+          <p>Direct, honest, and unapologetic. The message on this page speaks for itself — no sugarcoating, no drama, just facts and respect.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- MESSAGE SECTION -->
+    <section id="sec-message">
+      <div class="section-heading">Send a Message</div>
+      <p class="section-sub">Got something to say? Drop it here. Respect goes both ways. 🙏</p>
+      <div class="msg-form">
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" id="msg-name" placeholder="What should I call you?"/>
+        </div>
+        <div class="form-group">
+          <label>Subject</label>
+          <input type="text" id="msg-subject" placeholder="What's on your mind?"/>
+        </div>
+        <div class="form-group">
+          <label>Message</label>
+          <textarea id="msg-body" placeholder="Type your message here... be respectful 😄"></textarea>
+        </div>
+        <button class="btn-send" onclick="sendMsg()">Send Message 🚀</button>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="footer-brand">MyPortal ⚡</div>
+      <p class="footer-tagline">Built with HTML · CSS · JavaScript · AI · Respect 🙏</p>
+      <div class="footer-divider"></div>
+      <p class="footer-copy">© 2025 Demo Project · No frameworks harmed in the making of this website 😅</p>
+    </footer>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">✅ Message sent! (demo mode) 😄</div>
+
+<script>
+  /* ── CREDENTIALS ── */
+  const USERS = [
+    { phone: '9113074867', password: 'Naveen', name: 'Naveen' },
+    { phone: '9113074867', password: 'Venkat', name: 'Venkat' },
+    { phone: '9100344515', password: 'Rajesh', name: 'Rajesh' },
+  ];
+
+  let currentUser = null;
+
+  /* ── LOGIN ── */
+  function doLogin() {
+    const phone = document.getElementById('phone').value.trim();
+    const pass  = document.getElementById('password').value.trim();
+    const err   = document.getElementById('error-msg');
+
+    const match = USERS.find(u => u.phone === phone && u.password === pass);
+
+    if (match) {
+      currentUser = match;
+      err.style.display = 'none';
+      document.getElementById('user-greeting').textContent = match.name;
+
+      // Transition
+      const loginPage = document.getElementById('login-page');
+      loginPage.style.transition = 'opacity .5s ease, transform .5s ease';
+      loginPage.style.opacity = '0';
+      loginPage.style.transform = 'scale(.97)';
+
+      setTimeout(() => {
+        loginPage.style.display = 'none';
+        const homePage = document.getElementById('home-page');
+        homePage.style.display = 'block';
+        homePage.style.opacity = '0';
+        homePage.style.transform = 'translateY(20px)';
+        homePage.style.transition = 'opacity .5s ease, transform .5s ease';
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            homePage.style.opacity = '1';
+            homePage.style.transform = 'none';
+          });
+        });
+        showSection('home');
+      }, 500);
+    } else {
+      err.style.display = 'block';
+      err.style.animation = 'none';
+      requestAnimationFrame(() => { err.style.animation = 'shake .4s ease'; });
+    }
+  }
+
+  /* Allow Enter key */
+  document.getElementById('password').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+  document.getElementById('phone').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+  /* ── LOGOUT ── */
+  function doLogout() {
+    const hp = document.getElementById('home-page');
+    hp.style.transition = 'opacity .4s ease';
+    hp.style.opacity = '0';
+    setTimeout(() => {
+      hp.style.display = 'none';
+      const lp = document.getElementById('login-page');
+      lp.style.display = 'flex';
+      lp.style.opacity = '0';
+      lp.style.transform = 'none';
+      lp.style.transition = 'opacity .4s ease';
+      document.getElementById('phone').value = '';
+      document.getElementById('password').value = '';
+      requestAnimationFrame(() => { requestAnimationFrame(() => { lp.style.opacity = '1'; }); });
+    }, 400);
+  }
+
+  /* ── SECTIONS ── */
+  function showSection(name) {
+    ['home', 'about', 'message'].forEach(s => {
+      const el = document.getElementById('sec-' + s);
+      const nav = document.getElementById('nav-' + s);
+      if (s === name) {
+        el.style.display = (s === 'home') ? 'flex' : 'block';
+        if (nav) nav.classList.add('active');
+      } else {
+        el.style.display = 'none';
+        if (nav) nav.classList.remove('active');
+      }
+    });
+  }
+
+  /* ── PASSWORD TOGGLE ── */
+  function togglePw() {
+    const inp = document.getElementById('password');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+  }
+
+  /* ── MOBILE MENU ── */
+  function toggleMenu() {
+    const menu = document.getElementById('mobile-menu');
+    const btn  = document.getElementById('hamburger');
+    menu.classList.toggle('show');
+    btn.classList.toggle('open');
+  }
+  function closeMenu() {
+    document.getElementById('mobile-menu').classList.remove('show');
+    document.getElementById('hamburger').classList.remove('open');
+  }
+
+  /* ── SEND MESSAGE ── */
+  function sendMsg() {
+    const name    = document.getElementById('msg-name').value.trim();
+    const subject = document.getElementById('msg-subject').value.trim();
+    const body    = document.getElementById('msg-body').value.trim();
+
+    if (!name || !body) {
+      alert('Please fill in your name and message 🙏');
+      return;
+    }
+
+    document.getElementById('msg-name').value = '';
+    document.getElementById('msg-subject').value = '';
+    document.getElementById('msg-body').value = '';
+
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3500);
+  }
+</script>
+</body>
+</html>
